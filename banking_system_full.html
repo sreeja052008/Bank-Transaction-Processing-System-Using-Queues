@@ -1,0 +1,745 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--font-sans)}
+body{background:transparent}
+.screen{display:none;width:100%;min-height:600px}
+.screen.active{display:block}
+.bg{background:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 50%,#93c5fd 100%);min-height:600px;display:flex;align-items:center;justify-content:center;padding:2rem}
+.card{background:white;border-radius:16px;padding:2rem;width:100%;max-width:400px;border:0.5px solid #bfdbfe}
+.card h2{font-size:20px;font-weight:500;color:#1e40af;margin-bottom:0.25rem}
+.card p{font-size:13px;color:#6b7280;margin-bottom:1.5rem}
+.logo{width:44px;height:44px;background:#1d4ed8;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
+.logo span{color:white;font-size:18px;font-weight:700}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:10px 12px;border:0.5px solid #d1d5db;border-radius:8px;font-size:14px;margin-bottom:1rem;color:#111;background:#fff}
+input:focus,select:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.15)}
+.btn{width:100%;padding:10px;border-radius:8px;border:none;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.btn-primary{background:#1d4ed8;color:white}
+.btn-primary:hover{background:#1e40af}
+.btn-sm{width:auto;padding:6px 14px;font-size:13px;border:0.5px solid #d1d5db;background:white;border-radius:6px;cursor:pointer;color:#374151}
+.btn-sm:hover{background:#f3f4f6}
+.btn-danger{background:#dc2626;color:white;border:none}
+.btn-success{background:#16a34a;color:white;border:none}
+.btn-warning{background:#d97706;color:white;border:none}
+.err{color:#dc2626;font-size:13px;margin-bottom:0.75rem;display:none}
+.dash{background:#f0f7ff;min-height:600px}
+.topbar{background:white;border-bottom:0.5px solid #bfdbfe;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+.topbar h3{font-size:16px;font-weight:500;color:#1e40af}
+.tabs{display:flex;gap:4px;background:#e0f2fe;border-radius:8px;padding:4px;margin:16px 20px 0}
+.tab{padding:8px 18px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:#6b7280;border:none;background:transparent;transition:all 0.15s}
+.tab.active{background:white;color:#1d4ed8;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.tab-content{padding:20px;display:none}
+.tab-content.active{display:block}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:white;border-radius:10px;padding:14px;border:0.5px solid #bfdbfe;text-align:center}
+.stat .num{font-size:22px;font-weight:500;color:#1d4ed8}
+.stat .lbl{font-size:12px;color:#6b7280;margin-top:2px}
+.section-card{background:white;border-radius:12px;border:0.5px solid #bfdbfe;overflow:hidden}
+.section-head{background:#eff6ff;padding:12px 16px;font-size:14px;font-weight:500;color:#1e40af;border-bottom:0.5px solid #bfdbfe;display:flex;justify-content:space-between;align-items:center}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.form-grid label{font-size:12px;color:#6b7280;margin-bottom:3px;display:block}
+.form-grid .full{grid-column:1/-1}
+.txn-row{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:0.5px solid #f0f0f0;font-size:13px}
+.txn-row:last-child{border-bottom:none}
+.badge{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-success{background:#dcfce7;color:#166534}
+.badge-warning{background:#fef9c3;color:#854d0e}
+.badge-info{background:#dbeafe;color:#1e40af}
+.badge-danger{background:#fee2e2;color:#991b1b}
+.queue-item{background:white;border:0.5px solid #bfdbfe;border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.q-info{flex:1}
+.q-info .q-title{font-size:14px;font-weight:500;color:#111}
+.q-info .q-sub{font-size:12px;color:#6b7280;margin-top:2px}
+.q-time{font-size:11px;color:#9ca3af;margin-bottom:8px}
+.q-actions{display:flex;gap:6px}
+.report-table{width:100%;font-size:13px;border-collapse:collapse}
+.report-table th{background:#eff6ff;color:#1e40af;padding:10px 12px;text-align:left;font-weight:500;border-bottom:0.5px solid #bfdbfe}
+.report-table td{padding:10px 12px;border-bottom:0.5px solid #f0f0f0;color:#374151}
+.report-table tr:last-child td{border-bottom:none}
+.code-view{background:#1e293b;border-radius:12px;padding:16px;font-family:var(--font-mono);font-size:11px;color:#94a3b8;overflow-x:auto;max-height:320px;overflow-y:auto;line-height:1.7}
+.code-view .kw{color:#f472b6}
+.code-view .ty{color:#67e8f9}
+.code-view .cm{color:#64748b}
+.code-view .str{color:#a3e635}
+.code-view .num{color:#fb923c}
+.notif{position:fixed;top:16px;right:16px;background:#1d4ed8;color:white;padding:10px 16px;border-radius:10px;font-size:13px;z-index:999;display:none;max-width:260px;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+.balance-pill{background:#dbeafe;color:#1d4ed8;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:500}
+.sep{height:1px;background:#f0f0f0;margin:8px 0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+</style>
+
+<div class="notif" id="notif"></div>
+
+<!-- HOME -->
+<div class="screen active" id="home-screen">
+<div class="bg">
+<div style="text-align:center;width:100%;max-width:440px">
+<div class="logo" style="margin:0 auto 1rem"><span>B</span></div>
+<h1 style="font-size:24px;font-weight:500;color:#1e3a8a;margin-bottom:8px">BluBank System</h1>
+<p style="color:#6b7280;margin-bottom:2rem;font-size:15px">Secure banking with real-time transaction processing</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card" style="cursor:pointer;transition:all 0.2s" onclick="goto('user-login')" onmouseenter="this.style.boxShadow='0 8px 24px rgba(29,78,216,0.15)'" onmouseleave="this.style.boxShadow='none'">
+<div style="font-size:28px;margin-bottom:8px">👤</div>
+<h3 style="color:#1e40af;font-size:16px;margin-bottom:4px">Customer Login</h3>
+<p style="font-size:12px;color:#9ca3af">Access your account</p>
+</div>
+<div class="card" style="cursor:pointer;transition:all 0.2s" onclick="goto('admin-login')" onmouseenter="this.style.boxShadow='0 8px 24px rgba(29,78,216,0.15)'" onmouseleave="this.style.boxShadow='none'">
+<div style="font-size:28px;margin-bottom:8px">🛡️</div>
+<h3 style="color:#1e40af;font-size:16px;margin-bottom:4px">Admin Login</h3>
+<p style="font-size:12px;color:#9ca3af">Manage requests & reports</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- USER LOGIN -->
+<div class="screen" id="user-login">
+<div class="bg">
+<div class="card">
+<div class="logo"><span>B</span></div>
+<h2>Customer Login</h2>
+<p>Sign in to your BluBank account</p>
+<div class="err" id="user-err">Invalid username or password</div>
+<input type="text" id="u-user" placeholder="Username" />
+<input type="password" id="u-pass" placeholder="Password" />
+<button class="btn btn-primary" onclick="userLogin()">Sign In</button>
+<div style="margin-top:12px;text-align:center">
+<button class="btn-sm" onclick="goto('home-screen')" style="border:none;color:#6b7280;background:transparent">← Back</button>
+</div>
+<div style="margin-top:12px;background:#eff6ff;border-radius:8px;padding:10px;font-size:12px;color:#6b7280">
+<strong>Demo accounts:</strong><br>alice / pass123 · bob / pass456 · charlie / pass789
+</div>
+</div>
+</div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="screen" id="admin-login">
+<div class="bg">
+<div class="card">
+<div class="logo" style="background:#7c3aed"><span>A</span></div>
+<h2 style="color:#5b21b6">Admin Login</h2>
+<p>BluBank Administration Portal</p>
+<div class="err" id="admin-err">Invalid admin credentials</div>
+<input type="text" id="a-user" placeholder="Admin Username" />
+<input type="password" id="a-pass" placeholder="Admin Password" />
+<button class="btn btn-primary" style="background:#7c3aed" onclick="adminLogin()">Admin Sign In</button>
+<div style="margin-top:12px;text-align:center">
+<button class="btn-sm" onclick="goto('home-screen')" style="border:none;color:#6b7280;background:transparent">← Back</button>
+</div>
+<div style="margin-top:12px;background:#f5f3ff;border-radius:8px;padding:10px;font-size:12px;color:#6b7280">
+<strong>Admin:</strong> admin / admin123
+</div>
+</div>
+</div>
+</div>
+
+<!-- USER DASHBOARD -->
+<div class="screen" id="user-dash">
+<div class="dash">
+<div class="topbar">
+<div style="display:flex;align-items:center;gap:10px">
+<div class="logo" style="width:32px;height:32px;border-radius:8px"><span style="font-size:14px">B</span></div>
+<span id="user-greeting" style="font-size:15px;font-weight:500;color:#1e40af"></span>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<span class="balance-pill" id="user-balance-display">Balance: ₹0</span>
+<button class="btn-sm" onclick="goto('user-login');currentUser=null">Logout</button>
+</div>
+</div>
+<div class="tabs">
+<button class="tab active" onclick="switchTab('user','dashboard')">Dashboard</button>
+<button class="tab" onclick="switchTab('user','transfer')">Transfer</button>
+<button class="tab" onclick="switchTab('user','deposit')">Deposit</button>
+<button class="tab" onclick="switchTab('user','withdrawal')">Withdrawal</button>
+<button class="tab" onclick="switchTab('user','history')">History</button>
+</div>
+
+<div class="tab-content active" id="user-tab-dashboard">
+<div class="stat-row">
+<div class="stat"><div class="num" id="d-balance">₹0</div><div class="lbl">Balance</div></div>
+<div class="stat"><div class="num" id="d-txns">0</div><div class="lbl">Transactions</div></div>
+<div class="stat"><div class="num" id="d-pending">0</div><div class="lbl">Pending</div></div>
+</div>
+<div class="section-card">
+<div class="section-head">Recent Transactions</div>
+<div id="user-recent-txns"><div style="padding:20px;text-align:center;color:#9ca3af;font-size:13px">No transactions yet</div></div>
+</div>
+</div>
+
+<div class="tab-content" id="user-tab-transfer">
+<div class="section-card">
+<div class="section-head">Transfer Money</div>
+<div class="form-grid">
+<div class="full">
+<label>Transfer To</label>
+<select id="tf-to"><option value="">Select recipient</option></select>
+</div>
+<div>
+<label>Amount (₹)</label>
+<input type="number" id="tf-amount" placeholder="Enter amount" style="margin:0" />
+</div>
+<div style="display:flex;align-items:flex-end">
+<button class="btn btn-primary" style="width:100%;padding:10px 0" onclick="submitRequest('transfer')">Request Transfer</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="tab-content" id="user-tab-deposit">
+<div class="section-card">
+<div class="section-head">Deposit Request</div>
+<div class="form-grid">
+<div>
+<label>Amount (₹)</label>
+<input type="number" id="dep-amount" placeholder="Enter amount" style="margin:0" />
+</div>
+<div style="display:flex;align-items:flex-end">
+<button class="btn btn-primary" style="width:100%;padding:10px 0" onclick="submitRequest('deposit')">Request Deposit</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="tab-content" id="user-tab-withdrawal">
+<div class="section-card">
+<div class="section-head">Withdrawal Request</div>
+<div class="form-grid">
+<div>
+<label>Amount (₹)</label>
+<input type="number" id="wd-amount" placeholder="Enter amount" style="margin:0" />
+</div>
+<div style="display:flex;align-items:flex-end">
+<button class="btn btn-primary" style="width:100%;padding:10px 0" onclick="submitRequest('withdrawal')">Request Withdrawal</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="tab-content" id="user-tab-history">
+<div class="section-card">
+<div class="section-head">Transaction History</div>
+<div id="user-history-list"></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="screen" id="admin-dash">
+<div class="dash">
+<div class="topbar" style="border-color:#e9d5ff">
+<div style="display:flex;align-items:center;gap:10px">
+<div class="logo" style="width:32px;height:32px;border-radius:8px;background:#7c3aed"><span style="font-size:14px">A</span></div>
+<span style="font-size:15px;font-weight:500;color:#5b21b6">Admin Panel — BluBank</span>
+</div>
+<button class="btn-sm" onclick="goto('admin-login')">Logout</button>
+</div>
+<div class="tabs" style="background:#ede9fe">
+<button class="tab active" onclick="switchTab('admin','dashboard')">Dashboard</button>
+<button class="tab" onclick="switchTab('admin','queue')">Queue</button>
+<button class="tab" onclick="switchTab('admin','reports')">Reports</button>
+<button class="tab" onclick="switchTab('admin','code')">C Code</button>
+</div>
+
+<div class="tab-content active" id="admin-tab-dashboard">
+<div class="stat-row" style="grid-template-columns:repeat(4,1fr)">
+<div class="stat"><div class="num" id="a-total">0</div><div class="lbl">Total Txns</div></div>
+<div class="stat"><div class="num" id="a-pending">0</div><div class="lbl">Pending</div></div>
+<div class="stat"><div class="num" id="a-approved">0</div><div class="lbl">Approved</div></div>
+<div class="stat"><div class="num" id="a-vol">₹0</div><div class="lbl">Volume Today</div></div>
+</div>
+<div class="two-col">
+<div class="section-card">
+<div class="section-head">All Accounts</div>
+<div id="admin-accounts-list"></div>
+</div>
+<div class="section-card">
+<div class="section-head">Transaction Types</div>
+<div style="padding:16px">
+<div id="admin-type-breakdown"></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="tab-content" id="admin-tab-queue">
+<div class="section-card">
+<div class="section-head">
+<span>Live Request Queue (FIFO — C Linked List)</span>
+<span id="queue-count" class="badge badge-info">0 items</span>
+</div>
+<div style="padding:16px" id="admin-queue-list">
+<div style="text-align:center;color:#9ca3af;font-size:13px;padding:20px">Queue is empty</div>
+</div>
+</div>
+</div>
+
+<div class="tab-content" id="admin-tab-reports">
+<div style="display:flex;gap:10px;margin-bottom:16px;align-items:center">
+<label style="font-size:13px;color:#6b7280">Period:</label>
+<button class="tab" onclick="renderReport('daily')" id="rpt-daily">Daily</button>
+<button class="tab" onclick="renderReport('monthly')" id="rpt-monthly">Monthly</button>
+<button class="tab" onclick="renderReport('yearly')" id="rpt-yearly">Yearly</button>
+</div>
+<div class="section-card">
+<div class="section-head" id="report-title">Daily Report</div>
+<div style="overflow-x:auto">
+<table class="report-table" id="report-table">
+<thead><tr><th>Date</th><th>User</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+<tbody id="report-body"></tbody>
+</table>
+</div>
+<div style="padding:12px 16px;background:#eff6ff;font-size:13px;color:#1e40af;border-top:0.5px solid #bfdbfe">
+<strong>Total Volume: </strong><span id="report-total">₹0</span>
+</div>
+</div>
+</div>
+
+<div class="tab-content" id="admin-tab-code">
+<div class="section-card">
+<div class="section-head">C Data Structures — Queue Implementation</div>
+<div class="code-view" id="c-code-view"></div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const users = {
+  alice: {pass:'pass123',name:'Alice Kumar',balance:25000,txns:[],id:'alice'},
+  bob:   {pass:'pass456',name:'Bob Sharma',balance:15000,txns:[],id:'bob'},
+  charlie:{pass:'pass789',name:'Charlie Das',balance:32000,txns:[],id:'charlie'}
+};
+let queue = [];
+let allTxns = [];
+let currentUser = null;
+let queueCounter = 0;
+
+function goto(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showNotif(msg,color){
+  const n=document.getElementById('notif');
+  n.textContent=msg;
+  n.style.background=color||'#1d4ed8';
+  n.style.display='block';
+  setTimeout(()=>n.style.display='none',3500);
+}
+
+function userLogin(){
+  const u=document.getElementById('u-user').value.trim().toLowerCase();
+  const p=document.getElementById('u-pass').value;
+  const err=document.getElementById('user-err');
+  if(users[u]&&users[u].pass===p){
+    err.style.display='none';
+    currentUser=u;
+    goto('user-dash');
+    refreshUserDash();
+    populateTransferList();
+  } else {
+    err.style.display='block';
+  }
+}
+
+function adminLogin(){
+  const u=document.getElementById('a-user').value.trim();
+  const p=document.getElementById('a-pass').value;
+  if(u==='admin'&&p==='admin123'){
+    document.getElementById('admin-err').style.display='none';
+    goto('admin-dash');
+    refreshAdminDash();
+  } else {
+    document.getElementById('admin-err').style.display='block';
+  }
+}
+
+function switchTab(module,name){
+  const prefix=module+'-tab-';
+  document.querySelectorAll('[id^="'+prefix+'"]').forEach(t=>t.classList.remove('active'));
+  document.getElementById(prefix+name).classList.add('active');
+  const tabs = document.querySelectorAll(module==='user'?'#user-dash .tab':'#admin-dash .tab');
+  tabs.forEach(t=>t.classList.remove('active'));
+  const names=['dashboard','transfer','deposit','withdrawal','history','queue','reports','code'];
+  const idx=names.indexOf(name);
+  if(tabs[idx]) tabs[idx].classList.add('active');
+  if(module==='admin'&&name==='queue') renderQueue();
+  if(module==='admin'&&name==='reports') renderReport('daily');
+  if(module==='admin'&&name==='code') renderCode();
+  if(module==='admin'&&name==='dashboard') refreshAdminDash();
+}
+
+function populateTransferList(){
+  const sel=document.getElementById('tf-to');
+  sel.innerHTML='<option value="">Select recipient</option>';
+  Object.keys(users).filter(u=>u!==currentUser).forEach(u=>{
+    const o=document.createElement('option');
+    o.value=u; o.textContent=users[u].name;
+    sel.appendChild(o);
+  });
+}
+
+function submitRequest(type){
+  let amount=0, toUser=null;
+  if(type==='transfer'){
+    toUser=document.getElementById('tf-to').value;
+    amount=parseFloat(document.getElementById('tf-amount').value)||0;
+    if(!toUser){showNotif('Select a recipient','#dc2626');return;}
+  } else if(type==='deposit'){
+    amount=parseFloat(document.getElementById('dep-amount').value)||0;
+  } else {
+    amount=parseFloat(document.getElementById('wd-amount').value)||0;
+  }
+  if(amount<=0){showNotif('Enter a valid amount','#dc2626');return;}
+  if(type==='withdrawal'&&amount>users[currentUser].balance){
+    showNotif('Insufficient balance','#dc2626');return;
+  }
+  if(type==='transfer'&&amount>users[currentUser].balance){
+    showNotif('Insufficient balance','#dc2626');return;
+  }
+  queueCounter++;
+  const req={
+    id:queueCounter,
+    type,
+    from:currentUser,
+    to:toUser,
+    amount,
+    timestamp:new Date(),
+    status:'pending',
+    timeStr:new Date().toLocaleTimeString()
+  };
+  queue.push(req);
+  showNotif('Request submitted to queue #'+queueCounter,'#16a34a');
+  refreshUserDash();
+  if(type==='transfer') document.getElementById('tf-amount').value='';
+  else if(type==='deposit') document.getElementById('dep-amount').value='';
+  else document.getElementById('wd-amount').value='';
+}
+
+function refreshUserDash(){
+  if(!currentUser) return;
+  const u=users[currentUser];
+  document.getElementById('user-greeting').textContent='Welcome, '+u.name;
+  document.getElementById('user-balance-display').textContent='Balance: ₹'+u.balance.toLocaleString();
+  document.getElementById('d-balance').textContent='₹'+u.balance.toLocaleString();
+  document.getElementById('d-txns').textContent=u.txns.length;
+  const pend=queue.filter(q=>q.from===currentUser&&q.status==='pending').length;
+  document.getElementById('d-pending').textContent=pend;
+  renderUserTxns();
+}
+
+function renderUserTxns(){
+  if(!currentUser) return;
+  const u=users[currentUser];
+  const all=[...u.txns].reverse().slice(0,10);
+  const recent=document.getElementById('user-recent-txns');
+  const hist=document.getElementById('user-history-list');
+  if(all.length===0){
+    recent.innerHTML='<div style="padding:20px;text-align:center;color:#9ca3af;font-size:13px">No transactions yet</div>';
+    hist.innerHTML='<div style="padding:20px;text-align:center;color:#9ca3af;font-size:13px">No transactions yet</div>';
+    return;
+  }
+  const html=all.map(t=>`
+    <div class="txn-row">
+      <div>
+        <div style="font-size:13px;font-weight:500">${t.desc}</div>
+        <div style="font-size:11px;color:#9ca3af">${t.time}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:13px;font-weight:500;color:${t.credit?'#16a34a':'#dc2626'}">${t.credit?'+':'-'}₹${t.amount.toLocaleString()}</div>
+        <span class="badge badge-success">Done</span>
+      </div>
+    </div>`).join('');
+  recent.innerHTML=html;
+  hist.innerHTML=html;
+}
+
+function refreshAdminDash(){
+  const total=allTxns.length;
+  const pend=queue.filter(q=>q.status==='pending').length;
+  const approved=allTxns.filter(t=>t.status==='approved').length;
+  const vol=allTxns.filter(t=>t.status==='approved').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('a-total').textContent=total;
+  document.getElementById('a-pending').textContent=pend;
+  document.getElementById('a-approved').textContent=approved;
+  document.getElementById('a-vol').textContent='₹'+vol.toLocaleString();
+  const accList=document.getElementById('admin-accounts-list');
+  accList.innerHTML=Object.values(users).map(u=>`
+    <div class="txn-row">
+      <div><div style="font-size:13px;font-weight:500">${u.name}</div><div style="font-size:11px;color:#9ca3af">${u.id}</div></div>
+      <div class="balance-pill">₹${u.balance.toLocaleString()}</div>
+    </div>`).join('');
+  const types={transfer:0,deposit:0,withdrawal:0};
+  allTxns.forEach(t=>{if(types[t.type]!==undefined)types[t.type]++;});
+  const total2=allTxns.length||1;
+  document.getElementById('admin-type-breakdown').innerHTML=Object.entries(types).map(([k,v])=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span style="text-transform:capitalize">${k}</span><span>${v}</span>
+      </div>
+      <div style="height:8px;background:#e0f2fe;border-radius:4px">
+        <div style="height:8px;background:#1d4ed8;border-radius:4px;width:${Math.round(v/total2*100)}%"></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderQueue(){
+  const container=document.getElementById('admin-queue-list');
+  document.getElementById('queue-count').textContent=queue.length+' items';
+  if(queue.length===0){
+    container.innerHTML='<div style="text-align:center;color:#9ca3af;font-size:13px;padding:20px">Queue is empty — no pending requests</div>';
+    return;
+  }
+  const now=new Date();
+  container.innerHTML=queue.map((req,i)=>{
+    const secs=Math.round((now-req.timestamp)/1000);
+    const col=req.type==='transfer'?'badge-info':req.type==='deposit'?'badge-success':'badge-warning';
+    return `<div class="queue-item" id="qi-${req.id}">
+      <div class="q-info">
+        <div class="q-title">#${req.id} · ${req.type.toUpperCase()} · ₹${req.amount.toLocaleString()}</div>
+        <div class="q-sub">From: ${users[req.from].name}${req.to?' → '+users[req.to].name:''}</div>
+        <div class="q-time" id="qt-${req.id}">In queue: ${secs}s ago</div>
+        <div style="margin-top:4px"><span class="badge ${col}">${req.type}</span></div>
+      </div>
+      <div class="q-actions">
+        <button class="btn-sm btn-success" onclick="processRequest(${req.id},'approve')">Approve</button>
+        <button class="btn-sm btn-danger" onclick="processRequest(${req.id},'reject')">Reject</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+setInterval(()=>{
+  queue.forEach(req=>{
+    const el=document.getElementById('qt-'+req.id);
+    if(el){
+      const secs=Math.round((new Date()-req.timestamp)/1000);
+      el.textContent='In queue: '+secs+'s ago';
+    }
+  });
+},1000);
+
+function processRequest(id,action){
+  const idx=queue.findIndex(q=>q.id===id);
+  if(idx===-1) return;
+  const req=queue[idx];
+  const timeStr=new Date().toLocaleTimeString();
+  if(action==='approve'){
+    if(req.type==='deposit'){
+      users[req.from].balance+=req.amount;
+      users[req.from].txns.push({desc:'Deposit',amount:req.amount,time:timeStr,credit:true,type:'deposit',status:'approved'});
+    } else if(req.type==='withdrawal'){
+      if(users[req.from].balance<req.amount){
+        showNotif('Insufficient balance for '+users[req.from].name,'#dc2626');
+        queue.splice(idx,1);
+        renderQueue();
+        return;
+      }
+      users[req.from].balance-=req.amount;
+      users[req.from].txns.push({desc:'Withdrawal',amount:req.amount,time:timeStr,credit:false,type:'withdrawal',status:'approved'});
+    } else if(req.type==='transfer'){
+      if(users[req.from].balance<req.amount){
+        showNotif('Insufficient balance','#dc2626');
+        queue.splice(idx,1);
+        renderQueue();
+        return;
+      }
+      users[req.from].balance-=req.amount;
+      users[req.to].balance+=req.amount;
+      users[req.from].txns.push({desc:'Transfer to '+users[req.to].name,amount:req.amount,time:timeStr,credit:false,type:'transfer',status:'approved'});
+      users[req.to].txns.push({desc:'Transfer from '+users[req.from].name,amount:req.amount,time:timeStr,credit:true,type:'transfer',status:'approved'});
+    }
+    allTxns.push({...req,status:'approved',processedAt:new Date()});
+    showNotif('Approved #'+id+' — Balances updated','#16a34a');
+  } else {
+    allTxns.push({...req,status:'rejected',processedAt:new Date()});
+    showNotif('Rejected request #'+id,'#dc2626');
+  }
+  queue.splice(idx,1);
+  renderQueue();
+  refreshAdminDash();
+  if(currentUser) refreshUserDash();
+}
+
+function renderReport(period){
+  ['daily','monthly','yearly'].forEach(p=>{
+    const el=document.getElementById('rpt-'+p);
+    if(el) el.classList.toggle('active',p===period);
+  });
+  document.getElementById('report-title').textContent=
+    period.charAt(0).toUpperCase()+period.slice(1)+' Report';
+  const now=new Date();
+  const filtered=allTxns.filter(t=>{
+    const d=t.processedAt;
+    if(period==='daily') return d&&d.toDateString()===now.toDateString();
+    if(period==='monthly') return d&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+    return d&&d.getFullYear()===now.getFullYear();
+  });
+  const tbody=document.getElementById('report-body');
+  if(filtered.length===0){
+    tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:20px">No transactions for this period</td></tr>';
+    document.getElementById('report-total').textContent='₹0';
+    return;
+  }
+  const total=filtered.reduce((s,t)=>s+t.amount,0);
+  tbody.innerHTML=filtered.map(t=>`<tr>
+    <td>${t.processedAt.toLocaleDateString()}</td>
+    <td>${users[t.from].name}</td>
+    <td style="text-transform:capitalize">${t.type}</td>
+    <td>₹${t.amount.toLocaleString()}</td>
+    <td><span class="badge ${t.status==='approved'?'badge-success':'badge-danger'}">${t.status}</span></td>
+  </tr>`).join('');
+  document.getElementById('report-total').textContent='₹'+total.toLocaleString();
+}
+
+function renderCode(){
+  document.getElementById('c-code-view').innerHTML=`<span class="cm">/* ============================================
+   BluBank - C Data Structures Implementation
+   Queue (FIFO Linked List) for Transaction Processing
+   ============================================ */</span>
+
+<span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;stdlib.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;string.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;time.h&gt;</span>
+
+<span class="cm">/* Enum for transaction type */</span>
+<span class="kw">typedef enum</span> {
+    TRANSFER, DEPOSIT, WITHDRAWAL
+} <span class="ty">TxnType</span>;
+
+<span class="cm">/* Enum for transaction status */</span>
+<span class="kw">typedef enum</span> {
+    PENDING, APPROVED, REJECTED
+} <span class="ty">TxnStatus</span>;
+
+<span class="cm">/* Transaction node - linked list element */</span>
+<span class="kw">typedef struct</span> <span class="ty">Transaction</span> {
+    <span class="ty">int</span>       id;
+    <span class="ty">TxnType</span>   type;
+    <span class="ty">TxnStatus</span> status;
+    <span class="ty">char</span>      from_user[<span class="num">50</span>];
+    <span class="ty">char</span>      to_user[<span class="num">50</span>];
+    <span class="ty">double</span>    amount;
+    <span class="ty">time_t</span>    timestamp;
+    <span class="kw">struct</span> <span class="ty">Transaction</span> *next;
+} <span class="ty">Transaction</span>;
+
+<span class="cm">/* Queue using head/tail pointers (FIFO) */</span>
+<span class="kw">typedef struct</span> {
+    <span class="ty">Transaction</span> *head;  <span class="cm">/* front - dequeue here */</span>
+    <span class="ty">Transaction</span> *tail;  <span class="cm">/* back  - enqueue here */</span>
+    <span class="ty">int</span>          size;
+} <span class="ty">TxnQueue</span>;
+
+<span class="cm">/* User account */</span>
+<span class="kw">typedef struct</span> {
+    <span class="ty">char</span>   username[<span class="num">50</span>];
+    <span class="ty">char</span>   password[<span class="num">50</span>];
+    <span class="ty">char</span>   name[<span class="num">100</span>];
+    <span class="ty">double</span> balance;
+} <span class="ty">Account</span>;
+
+<span class="cm">/* Initialize empty queue */</span>
+<span class="ty">void</span> initQueue(<span class="ty">TxnQueue</span> *q) {
+    q->head = q->tail = <span class="kw">NULL</span>;
+    q->size = <span class="num">0</span>;
+}
+
+<span class="cm">/* Enqueue — O(1) append to tail */</span>
+<span class="ty">void</span> enqueue(<span class="ty">TxnQueue</span> *q, <span class="ty">int</span> id, <span class="ty">TxnType</span> type,
+             <span class="ty">char</span> *from, <span class="ty">char</span> *to, <span class="ty">double</span> amount) {
+    <span class="ty">Transaction</span> *node = malloc(<span class="kw">sizeof</span>(<span class="ty">Transaction</span>));
+    node->id        = id;
+    node->type      = type;
+    node->status    = PENDING;
+    node->amount    = amount;
+    node->timestamp = time(<span class="kw">NULL</span>);
+    node->next      = <span class="kw">NULL</span>;
+    strncpy(node->from_user, from, <span class="num">49</span>);
+    strncpy(node->to_user,   to   ? to : <span class="str">""</span>, <span class="num">49</span>);
+    <span class="kw">if</span> (q->tail) q->tail->next = node;
+    <span class="kw">else</span>        q->head = node;
+    q->tail = node;
+    q->size++;
+}
+
+<span class="cm">/* Dequeue — O(1) remove from head */</span>
+<span class="ty">Transaction</span>* dequeue(<span class="ty">TxnQueue</span> *q) {
+    <span class="kw">if</span> (!q->head) <span class="kw">return NULL</span>;
+    <span class="ty">Transaction</span> *t = q->head;
+    q->head = t->next;
+    <span class="kw">if</span> (!q->head) q->tail = <span class="kw">NULL</span>;
+    q->size--;
+    <span class="kw">return</span> t;
+}
+
+<span class="cm">/* Process approve: dequeue + apply to accounts */</span>
+<span class="ty">void</span> processApprove(<span class="ty">TxnQueue</span> *q, <span class="ty">Account</span> *accounts,
+                    <span class="ty">int</span> n, <span class="ty">Transaction</span> **history, <span class="ty">int</span> *hlen) {
+    <span class="ty">Transaction</span> *t = dequeue(q);
+    <span class="kw">if</span> (!t) { printf(<span class="str">"Queue empty\n"</span>); <span class="kw">return</span>; }
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+        <span class="kw">if</span> (strcmp(accounts[i].username, t->from_user) == <span class="num">0</span>) {
+            <span class="kw">if</span> (t->type == DEPOSIT)
+                accounts[i].balance += t->amount;
+            <span class="kw">else</span>
+                accounts[i].balance -= t->amount;
+        }
+        <span class="kw">if</span> (t->type == TRANSFER &&
+            strcmp(accounts[i].username, t->to_user) == <span class="num">0</span>)
+            accounts[i].balance += t->amount;
+    }
+    t->status = APPROVED;
+    history[(*hlen)++] = t;
+    printf(<span class="str">"Approved txn #%d | ₹%.2f\n"</span>, t->id, t->amount);
+}
+
+<span class="cm">/* Report: filter history by date range */</span>
+<span class="ty">void</span> printReport(<span class="ty">Transaction</span> **history, <span class="ty">int</span> hlen,
+                 <span class="ty">time_t</span> from, <span class="ty">time_t</span> to) {
+    <span class="ty">double</span> total = <span class="num">0</span>;
+    printf(<span class="str">"%-5s %-10s %-15s %10s\n"</span>,
+           <span class="str">"ID"</span>, <span class="str">"Type"</span>, <span class="str">"User"</span>, <span class="str">"Amount"</span>);
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">0</span>; i &lt; hlen; i++) {
+        <span class="ty">Transaction</span> *t = history[i];
+        <span class="kw">if</span> (t->timestamp >= from && t->timestamp &lt;= to) {
+            printf(<span class="str">"%-5d %-10d %-15s %10.2f\n"</span>,
+                   t->id, t->type, t->from_user, t->amount);
+            total += t->amount;
+        }
+    }
+    printf(<span class="str">"Total: ₹%.2f\n"</span>, total);
+}
+
+<span class="kw">int</span> main() {
+    <span class="ty">TxnQueue</span> q;
+    initQueue(&q);
+
+    <span class="ty">Account</span> accounts[] = {
+        {<span class="str">"alice"</span>, <span class="str">"pass123"</span>, <span class="str">"Alice Kumar"</span>, <span class="num">25000</span>},
+        {<span class="str">"bob"</span>,   <span class="str">"pass456"</span>, <span class="str">"Bob Sharma"</span>,  <span class="num">15000</span>},
+        {<span class="str">"charlie"</span>,<span class="str">"pass789"</span>,<span class="str">"Charlie Das"</span>,<span class="num">32000</span>}
+    };
+
+    enqueue(&q, <span class="num">1</span>, DEPOSIT,    <span class="str">"alice"</span>, <span class="kw">NULL</span>, <span class="num">5000</span>);
+    enqueue(&q, <span class="num">2</span>, TRANSFER,   <span class="str">"bob"</span>,   <span class="str">"alice"</span>, <span class="num">2000</span>);
+    enqueue(&q, <span class="num">3</span>, WITHDRAWAL, <span class="str">"charlie"</span>, <span class="kw">NULL</span>, <span class="num">3000</span>);
+
+    <span class="ty">Transaction</span> *history[<span class="num">100</span>];
+    <span class="ty">int</span> hlen = <span class="num">0</span>;
+    processApprove(&q, accounts, <span class="num">3</span>, history, &hlen);
+    processApprove(&q, accounts, <span class="num">3</span>, history, &hlen);
+    processApprove(&q, accounts, <span class="num">3</span>, history, &hlen);
+
+    printf(<span class="str">"Alice: ₹%.2f | Bob: ₹%.2f | Charlie: ₹%.2f\n"</span>,
+           accounts[<span class="num">0</span>].balance,
+           accounts[<span class="num">1</span>].balance,
+           accounts[<span class="num">2</span>].balance);
+    <span class="cm">/* Output: Alice: ₹30000 | Bob: ₹13000 | Charlie: ₹29000 */</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}`;
+}
+</script>
